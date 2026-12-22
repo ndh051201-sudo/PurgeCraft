@@ -1,0 +1,57 @@
+name: Build PurgeCraft (Vietnamese)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+      - vi-build
+    paths:
+      - 'desktop_rust/**'
+      - '.github/workflows/build-vi-artifact.yml'
+
+jobs:
+  build-vi:
+    name: Build Windows Release (VI + EN + RU)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "desktop_rust -> desktop_rust/target"
+
+      - name: Run Clippy & Tests
+        run: |
+          cargo clippy --manifest-path desktop_rust/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path desktop_rust/Cargo.toml
+
+      - name: Build Release Executable
+        run: cargo build --release --bin purgecraft --manifest-path desktop_rust/Cargo.toml
+
+      - name: Package Artifact & Checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-vi | Out-Null
+          Copy-Item "desktop_rust/target/release/purgecraft.exe" "dist-vi/PurgeCraft.exe" -Force
+          Copy-Item "LICENSE" "dist-vi/LICENSE" -Force
+          Copy-Item "README.md" "dist-vi/README.md" -Force
+          $hashExe = (Get-FileHash -Algorithm SHA256 "dist-vi/PurgeCraft.exe").Hash.ToLower()
+          "$hashExe  PurgeCraft.exe" | Out-File -Encoding utf8 "dist-vi/SHA256SUMS.txt"
+          Write-Host "SHA256 PurgeCraft.exe: $hashExe"
+
+      - name: Upload PurgeCraft.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PurgeCraft-v1.2.0-VI-windows-x64
+          path: dist-vi/
+          retention-days: 30
