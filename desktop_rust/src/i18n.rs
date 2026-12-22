@@ -1,14 +1,18 @@
-//! Localization module for PurgeCraft (Russian / English)
+//! Localization module for PurgeCraft (Russian / English / Vietnamese)
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Language {
     Russian,
     English,
+    Vietnamese,
 }
 
 impl Language {
     pub fn from_label(s: &str) -> Self {
-        if s.to_lowercase().contains("en") {
+        let lower = s.to_lowercase();
+        if lower.contains("vi") {
+            Language::Vietnamese
+        } else if lower.contains("en") {
             Language::English
         } else {
             Language::Russian
@@ -20,6 +24,7 @@ pub fn t(lang: Language, ru: &'static str, en: &'static str) -> &'static str {
     match lang {
         Language::Russian => ru,
         Language::English => en,
+        Language::Vietnamese => crate::i18n_vi::lookup(ru, en),
     }
 }
 

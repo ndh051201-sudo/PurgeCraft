@@ -161,8 +161,8 @@ pub fn render_tracker_modal(app: &mut PurgeCraftApp, ctx: &egui::Context) {
                                                         |ui| {
                                                             if !entry.action.is_empty() {
                                                                 let act_color = match entry.action.as_str() {
-                                                                    "Создана папка" | "Folder Created" => Color32::from_rgb(234, 179, 8),
-                                                                    "Создан ключ реестра" | "Запись реестра" | "Registry Key Created" | "Registry Entry" => Color32::from_rgb(168, 85, 247),
+                                                                    "Создана папка" | "Folder Created" | "Đã tạo thư mục" => Color32::from_rgb(234, 179, 8),
+                                                                    "Создан ключ реестра" | "Запись реестра" | "Registry Key Created" | "Registry Entry" | "Đã tạo khóa Registry" | "Mục Registry" => Color32::from_rgb(168, 85, 247),
                                                                     _ => Color32::from_rgb(56, 189, 248),
                                                                 };
                                                                 ui.add(
@@ -274,7 +274,11 @@ pub fn render_tracker_modal(app: &mut PurgeCraftApp, ctx: &egui::Context) {
                                 ui.style_mut().interaction.selectable_labels = false;
                                 for idx in row_range {
                                     if let Some(t) = app.tracker_traces.get(idx) {
-                                        let type_label = if t.trace_type == "registry_key" { "[Реестр]" } else { "[Папка]" };
+                                        let type_label = if t.trace_type == "registry_key" {
+                                            crate::i18n::t(lang, "[Реестр]", "[Registry]")
+                                        } else {
+                                            crate::i18n::t(lang, "[Папка]", "[Folder]")
+                                        };
                                         ui.add_sized(
                                             Vec2::new(ui.available_width(), row_height),
                                             egui::Label::new(format!("{} {}", type_label, t.path)).truncate(),

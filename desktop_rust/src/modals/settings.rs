@@ -161,10 +161,11 @@ pub fn render_settings_modal(app: &mut PurgeCraftApp, ctx: &egui::Context) {
                             ui.label(RichText::new(lang_label).strong());
                             egui::ComboBox::from_id_salt("settings_lang")
                                 .selected_text(&app.temp_settings.language)
-                                .width(180.0)
+                                .width(210.0)
                                 .show_ui(ui, |ui| {
                                     ui.selectable_value(&mut app.temp_settings.language, "Russian (Русский)".to_string(), "Russian (Русский)");
                                     ui.selectable_value(&mut app.temp_settings.language, "English".to_string(), "English");
+                                    ui.selectable_value(&mut app.temp_settings.language, "Vietnamese (Tiếng Việt)".to_string(), "Vietnamese (Tiếng Việt)");
                                 });
                         });
                     }

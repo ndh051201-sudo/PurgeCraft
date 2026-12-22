@@ -10,6 +10,7 @@ pub mod tabs;
 pub mod modals;
 pub mod cleaner;
 pub mod i18n;
+pub mod i18n_vi;
 pub mod app;
 
 use eframe::egui;
@@ -55,8 +56,58 @@ fn main() -> eframe::Result<()> {
             let initial_settings = settings::load_settings();
             cc.egui_ctx.set_zoom_factor(initial_settings.text_scale);
 
-            // Configure Segoe UI Emoji fallback for full Windows emoji rendering
+            // Configure Windows system fonts with full Vietnamese (Latin Extended Additional)
+            // and Cyrillic glyph coverage, plus Windows Symbol & Emoji fallbacks
             let mut fonts = egui::FontDefinitions::default();
+
+            let load_first_font = |paths: &[&str]| -> Option<Vec<u8>> {
+                paths.iter().find_map(|p| std::fs::read(p).ok())
+            };
+
+            if let Some(ui_font_data) = load_first_font(&[
+                r"C:\Windows\Fonts\segoeui.ttf",
+                r"C:\Windows\Fonts\arial.ttf",
+            ]) {
+                fonts.font_data.insert(
+                    "win_ui".to_owned(),
+                    egui::FontData::from_owned(ui_font_data).into(),
+                );
+                fonts.families
+                    .entry(egui::FontFamily::Proportional)
+                    .or_default()
+                    .insert(0, "win_ui".to_owned());
+            }
+
+            if let Some(mono_font_data) = load_first_font(&[
+                r"C:\Windows\Fonts\consola.ttf",
+                r"C:\Windows\Fonts\segoeui.ttf",
+                r"C:\Windows\Fonts\arial.ttf",
+            ]) {
+                fonts.font_data.insert(
+                    "win_mono".to_owned(),
+                    egui::FontData::from_owned(mono_font_data).into(),
+                );
+                fonts.families
+                    .entry(egui::FontFamily::Monospace)
+                    .or_default()
+                    .insert(0, "win_mono".to_owned());
+            }
+
+            if let Ok(sym_data) = std::fs::read(r"C:\Windows\Fonts\seguisym.ttf") {
+                fonts.font_data.insert(
+                    "seguisym".to_owned(),
+                    egui::FontData::from_owned(sym_data).into(),
+                );
+                fonts.families
+                    .entry(egui::FontFamily::Proportional)
+                    .or_default()
+                    .push("seguisym".to_owned());
+                fonts.families
+                    .entry(egui::FontFamily::Monospace)
+                    .or_default()
+                    .push("seguisym".to_owned());
+            }
+
             if let Ok(emoji_data) = std::fs::read(r"C:\Windows\Fonts\seguiemj.ttf") {
                 fonts.font_data.insert(
                     "seguiemj".to_owned(),

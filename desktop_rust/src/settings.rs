@@ -159,9 +159,20 @@ pub fn apply_explorer_context_menu(enable: bool, language: &str) {
         Ok(p) => p.to_string_lossy().to_string(),
         Err(_) => return,
     };
-    let is_en = language.to_ascii_lowercase().contains("english");
-    let track_label = if is_en { "Install and Trace (PurgeCraft)" } else { "Установить и следить (PurgeCraft)" };
-    let clean_label = if is_en { "Find Leftovers with PurgeCraft" } else { "Найти остатки через PurgeCraft" };
+    let (track_label, clean_label) = match crate::i18n::Language::from_label(language) {
+        crate::i18n::Language::English => (
+            "Install and Trace (PurgeCraft)",
+            "Find Leftovers with PurgeCraft",
+        ),
+        crate::i18n::Language::Vietnamese => (
+            "Cài đặt và theo dõi (PurgeCraft)",
+            "Tìm tệp dư thừa bằng PurgeCraft",
+        ),
+        crate::i18n::Language::Russian => (
+            "Установить и следить (PurgeCraft)",
+            "Найти остатки через PurgeCraft",
+        ),
+    };
 
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let track_targets = [
